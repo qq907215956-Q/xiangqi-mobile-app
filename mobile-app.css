@@ -3,3 +3,78 @@ html,body{min-height:100%;overscroll-behavior:none}body{margin:0;background:radi
 #game-setup{width:min(100%,520px);margin:0 auto 12px;padding:14px;border:1px solid #b78a4d;border-radius:14px;background:#17251ddd;text-align:center}#game-setup h2{margin:0 0 4px;font-size:19px}#game-setup p{margin:4px 0 10px;font-size:13px;opacity:.82}.ai-side-options{display:flex;gap:8px;margin-bottom:10px}.ai-side-choice{flex:1;border-radius:9px;padding:9px 6px;background:#26362b;color:#f3e1b3;border:1px solid #80613a;font-size:13px}.ai-side-choice.selected{background:linear-gradient(#f4d89a,#bd8046);color:#382017;border-color:#e0b86b}#start-game{width:100%;padding:10px;background:linear-gradient(#f4d89a,#bd8046);border:1px solid #d3a762;border-radius:9px;color:#382017;font-weight:800}#clockbar{flex-wrap:wrap}#clockbar button{padding:7px 8px;font-size:12px}
 
 body.choosing-ai #board-container{pointer-events:none}body.choosing-ai #clockbar{opacity:.45}
+
+/* 手机竖屏：把设置、计时和棋盘压进首屏可用高度。 */
+@media (max-width: 600px) {
+  #content {
+    width: 100%;
+    padding: 4px 8px max(8px, env(safe-area-inset-bottom));
+  }
+  #content-title {
+    padding: 0 2px 4px;
+    margin: 0 0 4px;
+  }
+  #content #content-title .title-counter {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    margin: 0 4px;
+    font-size: 14px;
+  }
+  #content #content-title #title {
+    font-size: clamp(22px, 7vw, 32px);
+    letter-spacing: 0;
+  }
+  #content #content-title #title span { margin: 0 2px; }
+  #content-title .title-sub-badge { margin-top: 1px !important; font-size: 9px !important; }
+
+  #game-setup {
+    box-sizing: border-box;
+    margin: 0 auto 6px;
+    padding: 8px;
+    border-radius: 12px;
+  }
+  #game-setup h2 { display: none; }
+  #game-setup p { margin: 0 0 6px; font-size: 12px; }
+  .ai-side-options { gap: 6px; margin-bottom: 6px; }
+  .ai-side-choice { min-height: 38px; padding: 6px 4px; font-size: 12px; }
+  #start-game { min-height: 38px; padding: 7px; }
+
+  #clockbar {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto;
+    justify-content: initial;
+    gap: 5px;
+    margin: 0 auto 6px;
+    padding: 6px 7px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  #clockbar > div { display: flex; align-items: center; }
+  #clockbar b { margin-left: 3px; font-size: clamp(14px, 4.5vw, 18px); }
+  #clockbar button { padding: 7px 6px; font-size: 11px; }
+  #new-match { min-width: 42px; }
+
+  #game-layout { gap: 6px; }
+  #border-frame {
+    box-sizing: border-box;
+    width: min(100%, calc((100dvh - 330px) * 0.9));
+    max-width: 100%;
+    max-height: none;
+    padding: 6px;
+    border-radius: 10px;
+  }
+  #board-container { width: 100%; height: 100%; }
+  #board-container .xiangqi-piece {
+    width: min(40px, 9.4vw) !important;
+    height: min(40px, 9.4vw) !important;
+    font-size: clamp(13px, 4vw, 18px) !important;
+  }
+}
+
+@media (max-width: 380px) {
+  #clockbar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+  #clockbar #new-match { grid-column: 3; }
+  #clockbar #flip-board { grid-column: 3; grid-row: 1; }
+}

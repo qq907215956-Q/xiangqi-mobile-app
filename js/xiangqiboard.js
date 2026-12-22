@@ -45,15 +45,15 @@
 
     // Chinese chess pieces sit on intersections: 9 files by 10 ranks.
     const lines = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    lines.setAttribute('viewBox', '0 0 800 900');
+    lines.setAttribute('viewBox', '0 0 900 1000');
     lines.setAttribute('preserveAspectRatio', 'none');
     lines.setAttribute('aria-hidden', 'true');
     lines.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;';
     const addLine = (x1,y1,x2,y2) => { const line=document.createElementNS('http://www.w3.org/2000/svg','line'); line.setAttribute('x1',x1);line.setAttribute('y1',y1);line.setAttribute('x2',x2);line.setAttribute('y2',y2);line.setAttribute('stroke','rgba(105,72,38,.55)');line.setAttribute('stroke-width','2');lines.appendChild(line); };
-    for(let r=0;r<10;r++) addLine(0,r*100,800,r*100);
-    addLine(0,0,0,900); addLine(800,0,800,900);
-    for(let c=1;c<8;c++){addLine(c*100,0,c*100,400);addLine(c*100,500,c*100,900);}
-    [[300,0,500,200],[500,0,300,200],[300,700,500,900],[500,700,300,900]].forEach(v=>addLine(...v));
+    for(let r=0;r<10;r++) addLine(50,50+r*100,850,50+r*100);
+    addLine(50,50,50,950); addLine(850,50,850,950);
+    for(let c=1;c<8;c++){addLine(50+c*100,50,50+c*100,450);addLine(50+c*100,550,50+c*100,950);}
+    [[350,50,550,250],[550,50,350,250],[350,750,550,950],[550,750,350,950]].forEach(v=>addLine(...v));
     boardGrid.appendChild(lines);
 
     for (let r = 0; r < 10; r++) {
@@ -107,8 +107,8 @@
   XiangqiBoard.prototype.positionCell = function(cell, r, c) {
     const file = this.flipped ? 8-c : c;
     const rank = this.flipped ? 9-r : r;
-    cell.style.left = `calc(${file * 12.5}% - 6.25%)`;
-    cell.style.top = `calc(${rank * 11.111111}% - 5.5555555%)`;
+    cell.style.left = `${file * 11.111111}%`;
+    cell.style.top = `${rank * 10}%`;
   };
 
   XiangqiBoard.prototype.flip = function() {

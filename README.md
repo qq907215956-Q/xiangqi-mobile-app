@@ -7,3 +7,6 @@
 仓库已包含 Pages Actions 工作流。首次使用时，在仓库 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。之后推送到 `main` 会自动部署；完成后 GitHub 会显示 Pages 网址。手机打开该 HTTPS 网址后，可从浏览器菜单添加到主屏幕。
 
 Pikafish 使用 GPL-3.0 许可。上游许可和 NNUE 权重说明见 `LICENSE` 与 `NNUE-License.md`。
+
+
+在线入口（GitHub Pages）：https://qq907215956-q.github.io/xiangqi-mobile-app/

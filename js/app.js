@@ -23,6 +23,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var gameMode = 'pve';        // 'pve' | 'pvp' | 'eve'
   var playerSide = COLOR_RED;
   var currentLevel = readStoredLevel();
+  var useWukongFallback = false;
   var thinking = false;
   var lastMove = null;
   // 代数号：开局/悔棋/换局时自增，用来作废在途的引擎回包，
@@ -78,11 +79,12 @@ document.addEventListener('DOMContentLoaded', function () {
    * 的引擎做终局判定，用零下载的本地引擎即可 —— 避免为了 PvP 去下 49MB。
    */
   function engineForPlay() {
-    return gameMode === 'pvp' ? Difficulty.WUKONG : engineOf(currentLevel);
+    return gameMode === 'pvp' || useWukongFallback ? Difficulty.WUKONG : engineOf(currentLevel);
   }
 
   function effectiveLevel() {
-    return gameMode === 'pvp' ? Difficulty.DEFAULT_LEVEL : currentLevel;
+    return gameMode === 'pvp' ? Difficulty.DEFAULT_LEVEL :
+      (useWukongFallback ? Math.min(currentLevel, 3) : currentLevel);
   }
 
   function historyUcci() {
@@ -179,6 +181,7 @@ document.addEventListener('DOMContentLoaded', function () {
     playerSide = side || COLOR_RED;
     gameStarted = false; clocks = { r: 420, b: 420 }; updateClocks();
     if (level) currentLevel = level;
+    useWukongFallback = false;
     storeLevel(currentLevel);
 
     turnToken += 1;
@@ -198,8 +201,8 @@ document.addEventListener('DOMContentLoaded', function () {
     // 静态托管下这个环境由 coi-serviceworker.js 提供，而它首次注册后会强制
     // reload 一次，在那之前选高档位必然失败 —— 提前说清楚，不要让用户干等。
     if (engineForPlay() === Difficulty.PIKAFISH && !EngineBridge.supportsThreadedWasm()) {
-      setStatus('当前环境不支持多线程 WebAssembly，正在准备中。请稍候刷新后重试，或改选 1~3 档。');
-      return;
+      useWukongFallback = true;
+      setStatus('此浏览器暂不支持 Pikafish，已切换内置引擎。');
     }
 
     setStatus('正在准备引擎…');
@@ -210,8 +213,17 @@ document.addEventListener('DOMContentLoaded', function () {
         beginTurn();
       })
       .catch(function (err) {
+        if (engineForPlay() === Difficulty.PIKAFISH) {
+          useWukongFallback = true;
+          EngineBridge.unload(Difficulty.PIKAFISH);
+          setStatus('Pikafish 未能启动，已切换内置引擎继续。');
+          return EngineBridge.load(Difficulty.WUKONG).then(function () {
+            gameStarted = true;
+            beginTurn();
+          });
+        }
         hideProgress();
-        setStatus('引擎加载失败：' + err.message + '　可改选 1~3 档（内置引擎，无需下载）。');
+        setStatus('内置引擎加载失败：' + err.message);
       });
   };
 
@@ -265,6 +277,13 @@ document.addEventListener('DOMContentLoaded', function () {
       })
       .catch(function (err) {
         if (token !== turnToken) return;
+        if (engineForPlay() === Difficulty.PIKAFISH) {
+          useWukongFallback = true;
+          EngineBridge.unload(Difficulty.PIKAFISH);
+          setStatus('Pikafish 响应失败，已切换内置引擎继续。');
+          beginTurn();
+          return;
+        }
         setStatus('引擎错误：' + err.message);
       });
   }
@@ -297,6 +316,13 @@ document.addEventListener('DOMContentLoaded', function () {
       .catch(function (err) {
         thinking = false;
         if (token !== turnToken) return;
+        if (engineForPlay() === Difficulty.PIKAFISH) {
+          useWukongFallback = true;
+          EngineBridge.unload(Difficulty.PIKAFISH);
+          setStatus('Pikafish 响应失败，已切换内置引擎继续。');
+          requestAiMove();
+          return;
+        }
         setStatus('引擎出错：' + err.message);
       });
   }

@@ -41,7 +41,9 @@
     }
   };
 
-  var LOAD_TIMEOUT_MS = 90000;
+  // Mobile browsers can stall while starting pthread/WASM. Fail over promptly
+  // instead of leaving the game waiting through a full 90 second timeout.
+  var LOAD_TIMEOUT_MS = 45000;
 
   // 搜索超时。产物没有 asyncify，`go` 一旦开始就无法中断，所以这个值必须
   // 明显大于引擎自己的时间上限（档位的 maxMs），只作为"引擎真的没反应"的

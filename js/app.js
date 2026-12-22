@@ -162,6 +162,12 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   });
   board.render(game);
+  var flipBoardBtn = document.getElementById('flip-board');
+  if (flipBoardBtn) flipBoardBtn.addEventListener('click', function () {
+    board.selectedSq = null;
+    board.flip();
+    setStatus('棋盘已翻转。');
+  });
 
   // -------------------------------------------------------------------------
   // 开局

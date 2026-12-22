@@ -27,6 +27,7 @@
     this.container = document.getElementById(containerId);
     this.options = options || {};
     this.selectedSq = null;
+    this.flipped = false;
     this.onMoveCallback = this.options.onMove || null;
     
     this.initDOM();
@@ -40,7 +41,20 @@
     
     const boardGrid = document.createElement('div');
     boardGrid.className = 'xiangqi-board-grid';
-    boardGrid.style.cssText = 'position:relative; width:100%; height:100%; display:grid; grid-template-columns: repeat(9, 1fr); grid-template-rows: repeat(10, 1fr);';
+    boardGrid.style.cssText = 'position:absolute; inset:0; width:100%; height:100%;';
+
+    // Chinese chess pieces sit on intersections: 9 files by 10 ranks.
+    const lines = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    lines.setAttribute('viewBox', '0 0 800 900');
+    lines.setAttribute('preserveAspectRatio', 'none');
+    lines.setAttribute('aria-hidden', 'true');
+    lines.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;';
+    const addLine = (x1,y1,x2,y2) => { const line=document.createElementNS('http://www.w3.org/2000/svg','line'); line.setAttribute('x1',x1);line.setAttribute('y1',y1);line.setAttribute('x2',x2);line.setAttribute('y2',y2);line.setAttribute('stroke','rgba(105,72,38,.55)');line.setAttribute('stroke-width','2');lines.appendChild(line); };
+    for(let r=0;r<10;r++) addLine(0,r*100,800,r*100);
+    addLine(0,0,0,900); addLine(800,0,800,900);
+    for(let c=1;c<8;c++){addLine(c*100,0,c*100,400);addLine(c*100,500,c*100,900);}
+    [[300,0,500,200],[500,0,300,200],[300,700,500,900],[500,700,300,900]].forEach(v=>addLine(...v));
+    boardGrid.appendChild(lines);
 
     for (let r = 0; r < 10; r++) {
       for (let c = 0; c < 9; c++) {
@@ -48,7 +62,8 @@
         const cell = document.createElement('div');
         cell.className = 'xiangqi-cell';
         cell.dataset.sq = sqIndex;
-        cell.style.cssText = 'position:relative; display:flex; align-items:center; justify-content:center; cursor:pointer; user-select:none; border:1px solid rgba(141,91,40,0.2);';
+        cell.style.cssText = 'position:absolute; display:flex; align-items:center; justify-content:center; cursor:pointer; user-select:none; border:0; z-index:1; width:12.5%;height:11.111111%;';
+        this.positionCell(cell, r, c);
         
         cell.addEventListener('click', this.onCellClick.bind(this, sqIndex));
         boardGrid.appendChild(cell);
@@ -87,6 +102,19 @@
     riverLayer.appendChild(riverLeft);
     riverLayer.appendChild(riverRight);
     this.container.appendChild(riverLayer);
+  };
+
+  XiangqiBoard.prototype.positionCell = function(cell, r, c) {
+    const file = this.flipped ? 8-c : c;
+    const rank = this.flipped ? 9-r : r;
+    cell.style.left = `calc(${file * 12.5}% - 6.25%)`;
+    cell.style.top = `calc(${rank * 11.111111}% - 5.5555555%)`;
+  };
+
+  XiangqiBoard.prototype.flip = function() {
+    this.flipped = !this.flipped;
+    this.container.querySelectorAll('.xiangqi-cell').forEach((cell, idx) => this.positionCell(cell, Math.floor(idx/9), idx%9));
+    this.render(this.game, this.lastMove);
   };
 
   // 根据 Xiangqi 实例数据更新渲染棋盘

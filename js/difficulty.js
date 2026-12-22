@@ -61,7 +61,7 @@
     { level: 3, engine: WUKONG,   label: '中级', depth: 4, blunder: 0.06, maxMs: 3000 },
     { level: 4, engine: PIKAFISH, label: '高级', depth: 10, movetimeMs: 3000, multipv: 3, temperature: 120 },
     { level: 5, engine: PIKAFISH, label: '大师', depth: 12, movetimeMs: 5000, multipv: 1, temperature: 0 },
-    { level: 6, engine: PIKAFISH, label: '宗师', depth: 0,  movetimeMs: 5000, multipv: 1, temperature: 0 }
+    { level: 6, engine: PIKAFISH, label: '宗师', depth: 0,  movetimeMs: 1000, multipv: 1, temperature: 0 }
   ];
 
   var DEFAULT_LEVEL = 3;

@@ -30,6 +30,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var turnToken = 0;
   var gameStarted = false;
   var clocks = { r: 420, b: 420 };
+  window.pauseGame = function () { gameStarted = false; };
 
   // -------------------------------------------------------------------------
   // DOM 引用

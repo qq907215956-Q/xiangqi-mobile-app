@@ -1,6 +1,7 @@
 (function(){
   var aiSide='r';
   function startGame(){
+    document.body.classList.remove('choosing-ai');
     var setup=document.getElementById('game-setup');
     if(setup)setup.classList.add('hide');
     var options=document.getElementById('board-options');
@@ -8,6 +9,8 @@
     if(window.onGameStart)window.onGameStart('pve',aiSide==='r'?'b':'r',6);
   }
   window.openGameSetup=function(){
+    if(window.pauseGame)window.pauseGame();
+    document.body.classList.add('choosing-ai');
     var setup=document.getElementById('game-setup');
     if(setup)setup.classList.remove('hide');
     var summary=document.getElementById('game-summary');

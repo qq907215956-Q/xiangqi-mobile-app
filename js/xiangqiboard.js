@@ -62,7 +62,9 @@
         const cell = document.createElement('div');
         cell.className = 'xiangqi-cell';
         cell.dataset.sq = sqIndex;
-        cell.style.cssText = 'position:absolute; display:flex; align-items:center; justify-content:center; cursor:pointer; user-select:none; border:0; z-index:1; width:12.5%;height:11.111111%;';
+        // Center each clickable cell on a board intersection. Oversized cells
+        // pushed the edge pieces beyond the visible board on narrow screens.
+        cell.style.cssText = 'position:absolute; display:flex; align-items:center; justify-content:center; cursor:pointer; user-select:none; border:0; z-index:1; width:11.111111%;height:10%;';
         this.positionCell(cell, r, c);
         
         cell.addEventListener('click', this.onCellClick.bind(this, sqIndex));

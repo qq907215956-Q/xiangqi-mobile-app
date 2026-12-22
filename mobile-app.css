@@ -78,3 +78,38 @@ body.choosing-ai #board-container{pointer-events:none}body.choosing-ai #clockbar
   #clockbar #new-match { grid-column: 3; }
   #clockbar #flip-board { grid-column: 3; grid-row: 1; }
 }
+
+/* 窄屏再收边：两枚操作按钮各占半行，任何按钮都不挤出视口。 */
+@media (max-width: 600px) {
+  #game-setup,
+  #clockbar,
+  #border-frame {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  #clockbar {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    white-space: normal;
+  }
+  #clockbar > div {
+    min-width: 0;
+    justify-content: center;
+  }
+  #clockbar button {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    white-space: nowrap;
+  }
+  #border-frame {
+    width: min(100%, calc((100vh - 330px) * 0.9));
+    width: min(100%, calc((100dvh - 330px) * 0.9));
+    margin-inline: auto;
+  }
+  #board-container .xiangqi-piece {
+    box-sizing: border-box;
+    width: min(38px, 9vw) !important;
+    height: min(38px, 9vw) !important;
+  }
+}

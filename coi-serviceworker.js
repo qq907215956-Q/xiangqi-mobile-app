@@ -7,7 +7,7 @@
 if (typeof window === 'undefined') {
   self.addEventListener('install', function () { self.skipWaiting(); });
   self.addEventListener('activate', function (event) {
-    event.waitUntil(self.clients.claim());
+    event.waitUntil(Promise.all([self.clients.claim(), caches.delete('xiangqi-pwa-v1')]));
   });
   self.addEventListener('fetch', function (event) {
     if (event.request.cache === 'only-if-cached' && event.request.mode !== 'same-origin') return;
@@ -23,7 +23,7 @@ if (typeof window === 'undefined') {
     }));
   });
 } else if ('serviceWorker' in navigator && !window.crossOriginIsolated) {
-  navigator.serviceWorker.register('./coi-serviceworker.js').then(function () {
+  navigator.serviceWorker.register('./coi-serviceworker.js?v=20261222-setup', { updateViaCache: 'none' }).then(function () {
     if (!navigator.serviceWorker.controller) {
       return navigator.serviceWorker.ready.then(function () { window.location.reload(); });
     }

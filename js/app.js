@@ -525,6 +525,7 @@ document.addEventListener('DOMContentLoaded', function () {
   if (undoBtn2) undoBtn2.addEventListener('click', handleUndo);
 
   function restart() {
+    if (window.openGameSetup) { window.openGameSetup(); return; }
     if (summaryEl) summaryEl.classList.add('hide');
     window.onGameStart(gameMode, playerSide, currentLevel);
   }

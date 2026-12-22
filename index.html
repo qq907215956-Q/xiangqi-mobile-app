@@ -35,7 +35,16 @@
         </div>
 
         <!-- 游戏主对局与侧边栏布局 -->
-        <div id="clockbar"><div>🤖 电脑 <b id="clock-ai">07:00</b></div><div>你 <b id="clock-player">07:00</b></div><button id="flip-board" type="button" aria-label="翻转棋盘">⇅ 翻转棋盘</button></div>
+        <div id="game-setup" role="dialog" aria-labelledby="setup-title">
+            <h2 id="setup-title">开始新对局</h2>
+            <p>选择本局 AI 执哪一方</p>
+            <div class="ai-side-options">
+                <button type="button" class="ai-side-choice selected" data-ai-side="r" aria-pressed="true">AI 执红（先行）</button>
+                <button type="button" class="ai-side-choice" data-ai-side="b" aria-pressed="false">AI 执黑（后行）</button>
+            </div>
+            <button id="start-game" type="button">开始对弈</button>
+        </div>
+        <div id="clockbar"><div>🤖 电脑 <b id="clock-ai">07:00</b></div><div>你 <b id="clock-player">07:00</b></div><button id="flip-board" type="button" aria-label="翻转棋盘">⇅ 翻转棋盘</button><button id="new-match" type="button">新局</button></div>
         <div id="game-layout">
             <!-- 棋盘与多级菜单外框 -->
             <div id="border-frame" class="dfr aic jcc">

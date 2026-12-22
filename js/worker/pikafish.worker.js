@@ -459,19 +459,28 @@
   var HARDCODED_HASH_CMD = 'setoption name Hash value 256';
   var LOW_MEMORY_HASH_MB = 64;
   var DESKTOP_HASH_MB = 256;
+  var MOBILE_HASH_MB = 64;
+  var MOBILE_THREADS = 2;
 
   function applyMemoryCap() {
     if (typeof Module === 'undefined' || typeof Module.postMessage !== 'function') return;
 
     var gb = (self.navigator && self.navigator.deviceMemory) || 0;
-    if (!(gb > 0 && gb <= 4)) return;   // 桌面 / 取不到 → 保持 256MB
+    var ua = (self.navigator && self.navigator.userAgent) || '';
+    var mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || (self.navigator && self.navigator.maxTouchPoints > 1);
+    var capHash = mobile || (gb > 0 && gb <= 4);
+    if (!capHash) return;               // 桌面设备保留 256MB 置换表
 
     var realPostMessage = Module.postMessage;
     Module.postMessage = function (command) {
       var text = String(command);
       if (text === HARDCODED_HASH_CMD) {
-        text = 'setoption name Hash value ' + LOW_MEMORY_HASH_MB;
-        console.warn('[Pikafish] 低内存设备（deviceMemory=' + gb + 'GB）：置换表由 256MB 下调至 ' + LOW_MEMORY_HASH_MB + 'MB');
+        var hashMb = mobile ? MOBILE_HASH_MB : LOW_MEMORY_HASH_MB;
+        text = 'setoption name Hash value ' + hashMb;
+        console.warn('[Pikafish] 移动/低内存设备：置换表下调至 ' + hashMb + 'MB');
+      } else if (mobile && /^setoption name Threads value /.test(text)) {
+        text = 'setoption name Threads value ' + MOBILE_THREADS;
+        console.warn('[Pikafish] 移动设备：工作线程限制为 ' + MOBILE_THREADS);
       }
       return realPostMessage.call(Module, text);
     };
